@@ -214,18 +214,6 @@ export const FALLBACK_TEAM: TeamMemberItem[] = [
     image_url: 'https://nakwfnivpodkvperbfkf.supabase.co/storage/v1/object/public/Teams/Rishi.jpg',
     display_order: 2,
   },
-  {
-    id: 'tm-3',
-    name: 'Managing Director Name',
-    role: 'Managing Director',
-    tier: 'chief',
-    category: 'Leadership',
-    email: 'md@srmap.edu.in',
-    linkedin_url: 'https://linkedin.com',
-    github_url: 'https://github.com',
-    image_url: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&q=80',
-    display_order: 3,
-  },
 
   // Tier 2: Board Members (Domain Leads)
   {
@@ -254,38 +242,17 @@ export const FALLBACK_TEAM: TeamMemberItem[] = [
     image_url: 'https://nakwfnivpodkvperbfkf.supabase.co/storage/v1/object/public/Teams/YuvrajSingh_Technical%20Co-Lead.png',
     display_order: 5,
   },
-  {
-    id: 'tm-6',
-    name: 'Operations Lead',
-    role: 'Operations Lead',
-    tier: 'board',
-    category: 'Operations',
-    email: 'operations.lead@srmap.edu.in',
-    linkedin_url: 'https://linkedin.com',
-    image_url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80',
-    display_order: 6,
-  },
-  {
-    id: 'tm-7',
-    name: 'Events Lead',
-    role: 'Events Lead',
-    tier: 'board',
-    category: 'Events',
-    email: 'events.lead@srmap.edu.in',
-    linkedin_url: 'https://linkedin.com',
-    image_url: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=600&q=80',
-    display_order: 7,
-  },
+
   {
     id: 'tm-8',
-    name: 'PR & Media Lead',
-    role: 'PR & Media Lead',
+    name: 'Tanish Raj',
+    role: 'PR & Sponsorships Lead',
     tier: 'board',
     category: 'Media',
     email: 'pr.lead@srmap.edu.in',
     linkedin_url: 'https://linkedin.com',
     twitter_url: 'https://twitter.com',
-    image_url: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80',
+    image_url: '',
     display_order: 8,
   },
 
@@ -298,7 +265,7 @@ export const FALLBACK_TEAM: TeamMemberItem[] = [
     category: 'Technical',
     email: 'ananya@srmap.edu.in',
     github_url: 'https://github.com',
-    image_url: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=600&q=80',
+    image_url: '',
     display_order: 9,
   },
   {
@@ -309,7 +276,7 @@ export const FALLBACK_TEAM: TeamMemberItem[] = [
     category: 'Operations',
     email: 'varun@srmap.edu.in',
     linkedin_url: 'https://linkedin.com',
-    image_url: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=600&q=80',
+    image_url: '',
     display_order: 10,
   },
 ];
@@ -323,18 +290,39 @@ export const FALLBACK_GALLERY: GalleryItem[] = [
     alt_text: '48-hour flagship hackathon bringing builders together across SRM University AP.',
   },
   {
-    id: 'hack-x',
-    title: '<hack>X<msc>',
-    category: 'Hackathons',
-    image_url: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1000&q=80',
-    alt_text: 'Next-generation innovation sprint tackling real-world problem statements.',
+    id: 'ora',
+    title: 'ora',
+    category: 'Workshops',
+    image_url: 'https://nakwfnivpodkvperbfkf.supabase.co/storage/v1/object/public/images/IMG_20260908_192125%20(1).jpg',
+    alt_text: 'A 3 hour event organised to promote SYNORA 18 hour Hackathon'
   },
   {
-    id: 'msc-tech-fest',
-    title: 'MSC Tech Fest',
-    category: 'Festivals',
-    image_url: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1000&q=80',
-    alt_text: 'Annual technical extravaganza celebrating student engineering excellence and innovation.',
+    id: 'ora',
+    title: 'ora',
+    category: 'Workshops',
+    image_url: 'https://nakwfnivpodkvperbfkf.supabase.co/storage/v1/object/public/images/IMG_20260908_192137.jpg',
+    alt_text: 'A 3 hour event organised to promote SYNORA 18 hour Hackathon'
+  },
+  {
+    id: 'SYNORA',
+    title: 'SYNORA',
+    category: 'Hackathon',
+    image_url: 'https://nakwfnivpodkvperbfkf.supabase.co/storage/v1/object/public/images/IMG-20260919-WA0006%20(1).jpg',
+    alt_text: 'An 18 hour Hackathon'
+  },
+  {
+    id: 'SYNORA Launch Event',
+    title: 'SYNORA Launch Event',
+    category: 'Workshops',
+    image_url: 'https://nakwfnivpodkvperbfkf.supabase.co/storage/v1/object/public/images/20260902_42245PMByGPSMapCamera.jpg',
+    alt_text: 'A 2 hour event organised to launch SYNORA 18 hour Hackathon, invited SVP of Scaler School Of Technology as a chief guest. To deliver a keynote speech on How to survive in the AI Era.'
+  },
+  {
+    id: 'SYNORA Launch Event',
+    title: 'SYNORA Launch Event',
+    category: 'Workshops',
+    image_url: 'https://nakwfnivpodkvperbfkf.supabase.co/storage/v1/object/public/images/20260902_41423PMByGPSMapCamera.jpg',
+    alt_text: 'A 2 hour event organised to launch SYNORA 18 hour Hackathon, invited SVP of Scaler School Of Technology as a chief guest. To deliver a keynote speech on How to survive in the AI Era.'
   },
   {
     id: 'quantum-computing-01',
@@ -350,25 +338,5 @@ export const FALLBACK_GALLERY: GalleryItem[] = [
     image_url: 'https://nakwfnivpodkvperbfkf.supabase.co/storage/v1/object/public/Events/Quantum.webp',
     alt_text: "Deep-dive algorithms session implementing Grover's and Shor's quantum algorithms.",
   },
-  {
-    id: 'zero-jam-hackathon',
-    title: 'Zero Jam Hackathon',
-    category: 'Hackathons',
-    image_url: 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=1000&q=80',
-    alt_text: 'Rapid prototyping sprint where teams build and ship working MVP apps in a single day.',
-  },
-  {
-    id: 'g-7',
-    title: 'MLSA Regional Chapter Excellence Award',
-    category: 'Awards',
-    image_url: 'https://images.unsplash.com/photo-1567427017947-545c5f8d16ad?auto=format&fit=crop&w=1000&q=80',
-    alt_text: 'SRM AP chapter receiving official Microsoft Learn Student Ambassador distinction.',
-  },
-  {
-    id: 'g-8',
-    title: "SYNORA '26 Grand Prize Podium Ceremony",
-    category: 'Awards',
-    image_url: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1000&q=80',
-    alt_text: 'Top national hackathon teams awarded pooled cash prize.',
-  },
+  
 ];
