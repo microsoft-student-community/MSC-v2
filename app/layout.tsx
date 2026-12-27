@@ -3,6 +3,10 @@ import './globals.css';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 
+// The CSP in middleware.ts uses a per-request nonce, which prerendered HTML cannot carry.
+// Render every page per request so Next.js can stamp the nonce on its scripts.
+export const dynamic = 'force-dynamic';
+
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://mscsrmap.xyz';
 
 export const metadata: Metadata = {
