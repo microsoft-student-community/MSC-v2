@@ -28,12 +28,20 @@ export default function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
-    // Check saved theme
-    const savedTheme = localStorage.getItem('msc_theme') as 'light' | 'dark' | null;
-    if (savedTheme) {
-      setTheme(savedTheme);
-      document.documentElement.setAttribute('data-theme', savedTheme);
-    }
+    // Sync theme state with persisted choice (defaults to light)
+    const syncTheme = () => {
+      try {
+        const savedTheme = localStorage.getItem('msc_theme');
+        const resolved = savedTheme === 'dark' ? 'dark' : 'light';
+        setTheme(resolved);
+        document.documentElement.setAttribute('data-theme', resolved);
+      } catch {
+        setTheme('light');
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    };
+    syncTheme();
+    window.addEventListener('storage', syncTheme);
 
     // Check user auth state via Supabase session
     const checkAuth = async () => {
@@ -54,6 +62,9 @@ export default function Navbar() {
       }
     };
     checkAuth();
+    return () => {
+      window.removeEventListener('storage', syncTheme);
+    };
   }, []);
 
   // Lock body scroll when mobile menu is open to prevent accidental background scrolling
@@ -107,7 +118,7 @@ export default function Navbar() {
           position: 'sticky',
           top: 0,
           zIndex: 50,
-          backgroundColor: theme === 'dark' ? 'rgba(20, 20, 20, 0.92)' : 'rgba(255, 255, 255, 0.92)',
+          backgroundColor: 'var(--header-bg)',
           backdropFilter: 'blur(20px) saturate(180%)',
           WebkitBackdropFilter: 'blur(20px) saturate(180%)',
           borderBottom: '1px solid var(--border)',
@@ -403,7 +414,7 @@ export default function Navbar() {
           style={{
             position: 'fixed',
             inset: '48px 0 0 0',
-            backgroundColor: theme === 'dark' ? 'rgba(20, 20, 20, 0.97)' : 'rgba(255, 255, 255, 0.97)',
+            backgroundColor: 'var(--drawer-bg)',
             backdropFilter: 'blur(24px)',
             WebkitBackdropFilter: 'blur(24px)',
             zIndex: 49,

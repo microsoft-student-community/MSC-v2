@@ -38,20 +38,15 @@ const SECTIONS: LegalSection[] = [
     ),
   },
   {
-    id: 'affiliation',
+    id: 'community',
     number: '02',
-    title: 'Community status & Microsoft disclaimer',
+    title: 'Student chapter operations',
     content: (
-      <>
-        <p>
-          MSC SRM-AP is a student-led technical community at SRM University-AP. This Portal is{' '}
-          <strong>not officially affiliated with, endorsed by, or operated by Microsoft Corporation</strong>.
-        </p>
-        <p>
-          All event logistics, tickets, payments, certificates, and portal services described here are managed solely
-          by the student chapter organizers at SRM University-AP.
-        </p>
-      </>
+      <p>
+        MSC SRM-AP is a student-led technical community at SRM University-AP. All event logistics, tickets, payments,
+        certificates, and portal services described here are managed by the student chapter organizers at SRM
+        University-AP.
+      </p>
     ),
   },
   {
@@ -304,9 +299,8 @@ export default function TermsPage() {
       lastUpdated="December 27, 2026"
       summary={
         <>
-          <strong>Quick summary:</strong> MSC SRM-AP is a student-led community (not officially affiliated with
-          Microsoft Corporation). Provide accurate registration details, follow our event code of conduct, and note
-          that all successful paid event registrations are final and non-refundable under policy version{' '}
+          <strong>Quick summary:</strong> Provide accurate registration details, follow our event code of conduct,
+          and note that all successful paid event registrations are final and non-refundable under policy version{' '}
           <code>2026-11-01</code>.
         </>
       }

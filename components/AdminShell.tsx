@@ -85,15 +85,16 @@ export default function AdminShell({ children, userEmail }: AdminShellProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
 
-  // Sync theme
+  // Sync theme (defaults to light)
   useEffect(() => {
-    const saved = localStorage.getItem('msc_theme') as 'light' | 'dark' | null;
-    if (saved) {
-      setTheme(saved);
-      document.documentElement.setAttribute('data-theme', saved);
-    } else {
-      const current = document.documentElement.getAttribute('data-theme') as 'light' | 'dark' | null;
-      if (current) setTheme(current);
+    try {
+      const saved = localStorage.getItem('msc_theme');
+      const resolved = saved === 'dark' ? 'dark' : 'light';
+      setTheme(resolved);
+      document.documentElement.setAttribute('data-theme', resolved);
+    } catch {
+      setTheme('light');
+      document.documentElement.setAttribute('data-theme', 'light');
     }
   }, []);
 

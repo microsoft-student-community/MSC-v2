@@ -31,8 +31,7 @@ const SECTIONS: LegalSection[] = [
           payments, download tickets or certificates, or sign in to a member or administrator account.
         </p>
         <p>
-          MSC SRM-AP is a student-run technical community and is{' '}
-          <strong>not officially affiliated with Microsoft Corporation</strong>. Please review this policy alongside
+          MSC SRM-AP is a student-run technical community at SRM University-AP. Please review this policy alongside
           our <Link href="/terms">Terms of Use</Link>.
         </p>
       </>

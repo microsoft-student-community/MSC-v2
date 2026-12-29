@@ -110,45 +110,72 @@ export default async function EventDetailPage({ params, searchParams }: EventPag
 
   if ((slug === 'synora' || slug === 'synora-pitstop') && view !== 'portal') {
     return (
-      <div style={{ position: 'relative', width: '100%', height: 'calc(100vh - 64px)', overflow: 'hidden' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: 'calc(100vh - 48px)', background: '#0a0a0c' }}>
         <div
           style={{
-            position: 'absolute',
-            top: '12px',
-            right: '16px',
-            zIndex: 100,
-            background: 'rgba(10, 10, 12, 0.88)',
-            backdropFilter: 'blur(8px)',
-            border: '1px solid rgba(255, 255, 255, 0.15)',
-            padding: '8px 14px',
-            borderRadius: 'var(--radius-sm, 4px)',
             display: 'flex',
             alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
             gap: '12px',
-            boxShadow: '0 4px 16px rgba(0,0,0,0.5)',
+            padding: '10px 24px',
+            background: '#0b1628',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.14)',
+            color: '#ffffff',
+            flexShrink: 0,
           }}
         >
-          <span style={{ fontSize: '12px', color: '#ffb900', fontWeight: 600 }}>FLAGSHIP MICROSITE</span>
-          <a
-            href={`/events/${slug}?view=portal`}
-            style={{
-              fontSize: '12px',
-              color: '#ffffff',
-              background: '#e10600',
-              padding: '5px 12px',
-              borderRadius: '2px',
-              textDecoration: 'none',
-              fontWeight: 600,
-              transition: 'background 0.2s ease',
-            }}
-          >
-            Switch to Standard Portal Tab View &rarr;
-          </a>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12.5px' }}>
+            <span
+              style={{
+                width: '8px',
+                height: '8px',
+                borderRadius: '50%',
+                background: '#50b0ff',
+                flexShrink: 0,
+              }}
+            />
+            <span style={{ fontWeight: 600, letterSpacing: '0.02em' }}>
+              {event.title}
+            </span>
+            <span style={{ color: 'rgba(255, 255, 255, 0.55)' }}>
+              Flagship microsite
+            </span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <a
+              href="/custom-events/synora-pitstop-01/index.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                fontSize: '12px',
+                color: 'rgba(255, 255, 255, 0.85)',
+                textDecoration: 'none',
+                fontWeight: 500,
+              }}
+            >
+              Open standalone &nearr;
+            </a>
+            <a
+              href={`/events/${slug}?view=portal`}
+              style={{
+                fontSize: '12px',
+                color: '#ffffff',
+                background: '#0067b8',
+                padding: '6px 14px',
+                borderRadius: '2px',
+                textDecoration: 'none',
+                fontWeight: 600,
+              }}
+            >
+              Event portal view &rarr;
+            </a>
+          </div>
         </div>
         <iframe
           src="/custom-events/synora-pitstop-01/index.html"
           title="SYNORA Flagship Microsite"
-          style={{ width: '100%', height: '100%', border: 'none' }}
+          style={{ width: '100%', flex: 1, border: 'none', display: 'block', background: '#0a0a0c' }}
         />
       </div>
     );

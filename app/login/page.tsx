@@ -4,13 +4,25 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { AlertCircle, CheckCircle, ArrowLeft } from 'lucide-react';
+import {
+  AlertCircle,
+  CheckCircle,
+  ArrowLeft,
+  Eye,
+  EyeOff,
+  Loader2,
+  Calendar,
+  Award,
+  Users,
+} from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<'signin' | 'reset'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: 'error' | 'success'; text: string } | null>(null);
 
@@ -76,187 +88,304 @@ export default function LoginPage() {
   };
 
   return (
-    <div
-      style={{
-        background: 'var(--bg)',
-        minHeight: '88vh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '40px 16px',
-        fontFamily: 'var(--font-family)',
-      }}
-    >
-      {/* Microsoft Authentic Login Card: square corners on desktop */}
-      <div
-        style={{
-          maxWidth: '440px',
-          width: '100%',
-          background: 'var(--surface)',
-          border: '1px solid var(--border)',
-          borderRadius: '0',
-          boxShadow: '0 2px 6px rgba(0, 0, 0, 0.04), 0 14px 40px rgba(0, 0, 0, 0.06)',
-          padding: 'clamp(28px, 5vw, 44px)',
-        }}
-      >
-        {/* Microsoft Logo Header */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
+    <div className="ms-auth-page">
+      <div className="ms-auth-shell">
+        {/* Visual Brand Panel (matches homepage hero wave) */}
+        <aside className="ms-auth-aside" aria-label="Chapter Portal overview">
           <img
-            src="https://lkbwunzswqbnoygxtilm.supabase.co/storage/v1/object/public/webpage/MSC%20Logo.png"
-            alt="MSC Logo"
-            style={{ width: '28px', height: '28px', objectFit: 'contain' }}
+            src="/hero_bg.png"
+            alt=""
+            aria-hidden="true"
+            className="ms-auth-aside-img"
           />
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-strong)', letterSpacing: '-0.01em' }}>
-              MSC Portal
-            </span>
-            <span style={{ width: '1px', height: '14px', backgroundColor: 'var(--border-strong)', opacity: 0.4 }} />
-            <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 500 }}>
-              SRM-AP Chapter
-            </span>
+          <div className="ms-auth-aside-scrim" />
+
+          <div style={{ position: 'relative', zIndex: 1 }}>
+            <div
+              style={{
+                fontSize: '12px',
+                fontWeight: 600,
+                letterSpacing: '0.04em',
+                color: 'rgba(255, 255, 255, 0.82)',
+                textTransform: 'uppercase',
+              }}
+            >
+              Microsoft Student Community
+            </div>
+            <div
+              style={{
+                fontSize: '13px',
+                color: 'rgba(255, 255, 255, 0.72)',
+                marginTop: '2px',
+              }}
+            >
+              SRM University-AP
+            </div>
           </div>
-        </div>
 
-        {/* Title */}
-        <h1
-          style={{
-            fontSize: '24px',
-            fontWeight: 600,
-            color: 'var(--text-strong)',
-            margin: '0 0 4px 0',
-            letterSpacing: '-0.01em',
-          }}
-        >
-          {mode === 'signin' && 'Sign in'}
-          {mode === 'reset' && 'Reset password'}
-        </h1>
-        <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '0 0 24px 0' }}>
-          {mode === 'signin' && 'Sign in with your member or administrator account'}
-          {mode === 'reset' && 'Submit a password reset request for approval'}
-        </p>
+          <div style={{ position: 'relative', zIndex: 1 }}>
+            <h2
+              style={{
+                fontSize: '26px',
+                fontWeight: 600,
+                lineHeight: 1.2,
+                letterSpacing: '-0.02em',
+                color: '#ffffff',
+                margin: '0 0 10px 0',
+              }}
+            >
+              Chapter Portal
+            </h2>
+            <p
+              style={{
+                fontSize: '13.5px',
+                lineHeight: 1.55,
+                color: 'rgba(255, 255, 255, 0.84)',
+                margin: '0 0 20px 0',
+                maxWidth: '34ch',
+              }}
+            >
+              Manage events, registrations, team profiles, and member operations from one workspace.
+            </p>
+            <ul className="ms-auth-aside-list">
+              <li>
+                <Calendar size={15} strokeWidth={1.7} aria-hidden="true" />
+                <span>Events &amp; registrations</span>
+              </li>
+              <li>
+                <Award size={15} strokeWidth={1.7} aria-hidden="true" />
+                <span>Attendance &amp; certificates</span>
+              </li>
+              <li>
+                <Users size={15} strokeWidth={1.7} aria-hidden="true" />
+                <span>Team &amp; gallery updates</span>
+              </li>
+            </ul>
+          </div>
+        </aside>
 
-        {/* Status Message */}
-        {message && (
-          <div
+        {/* Sign-in / Reset Form Panel */}
+        <section className="ms-auth-panel" aria-labelledby="login-heading">
+          {/* Chapter Portal Wordmark */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '22px' }}>
+            {!logoFailed && (
+              <img
+                src="https://lkbwunzswqbnoygxtilm.supabase.co/storage/v1/object/public/webpage/MSC%20Logo.png"
+                alt="MSC Logo"
+                onError={() => setLogoFailed(true)}
+                style={{ width: '28px', height: '28px', objectFit: 'contain', flexShrink: 0 }}
+              />
+            )}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <span
+                style={{
+                  fontSize: '15px',
+                  fontWeight: 600,
+                  color: 'var(--text-strong)',
+                  letterSpacing: '-0.01em',
+                }}
+              >
+                MSC Portal
+              </span>
+              <span
+                aria-hidden="true"
+                style={{ width: '1px', height: '14px', backgroundColor: 'var(--border)' }}
+              />
+              <span style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>
+                SRM-AP Chapter
+              </span>
+            </div>
+          </div>
+
+          {/* Heading */}
+          <h1
+            id="login-heading"
             style={{
-              padding: '10px 14px',
-              borderRadius: 'var(--radius-sm)',
-              fontSize: '12.5px',
-              marginBottom: '20px',
-              display: 'flex',
-              alignItems: 'flex-start',
-              gap: '8px',
-              background: message.type === 'error' ? 'var(--danger-bg)' : 'var(--success-bg)',
-              color: message.type === 'error' ? 'var(--danger)' : 'var(--success)',
-              border: `1px solid ${message.type === 'error' ? 'rgba(197, 15, 31, 0.2)' : 'rgba(14, 124, 65, 0.2)'}`,
+              fontSize: '26px',
+              fontWeight: 600,
+              color: 'var(--text-strong)',
+              margin: '0 0 6px 0',
+              letterSpacing: '-0.02em',
+              lineHeight: 1.2,
             }}
           >
-            {message.type === 'error' ? <AlertCircle size={15} style={{ flexShrink: 0, marginTop: '2px' }} /> : <CheckCircle size={15} style={{ flexShrink: 0, marginTop: '2px' }} />}
-            <span>{message.text}</span>
-          </div>
-        )}
+            {mode === 'signin' && 'Sign in'}
+            {mode === 'reset' && 'Reset password'}
+          </h1>
+          <p style={{ fontSize: '13.5px', color: 'var(--text-muted)', margin: '0 0 24px 0', lineHeight: 1.5 }}>
+            {mode === 'signin' && 'Sign in with your member or administrator account.'}
+            {mode === 'reset' && 'Submit a password reset request for administrator approval.'}
+          </p>
 
-        <form onSubmit={handleAuth} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-          <div>
-            <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '6px', color: 'var(--text-strong)' }}>
-              Email address
-            </label>
-            <input
-              type="email"
-              required
-              placeholder="name@srmap.edu.in"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="fluent-input"
-              style={{ width: '100%' }}
-            />
-          </div>
-
-          {mode === 'signin' && (
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-strong)' }}>Password</label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('reset');
-                    setMessage(null);
-                  }}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: 'var(--brand)',
-                    fontSize: '12px',
-                    cursor: 'pointer',
-                    padding: 0,
-                  }}
-                >
-                  Forgot password?
-                </button>
-              </div>
-              <input
-                type="password"
-                required
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="fluent-input"
-                style={{ width: '100%' }}
-              />
+          {/* Status Message */}
+          {message && (
+            <div
+              role="alert"
+              aria-live="polite"
+              style={{
+                padding: '10px 12px',
+                borderRadius: '2px',
+                fontSize: '12.5px',
+                lineHeight: 1.5,
+                marginBottom: '20px',
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: '8px',
+                background: message.type === 'error' ? 'var(--danger-bg)' : 'var(--success-bg)',
+                color: message.type === 'error' ? 'var(--danger)' : 'var(--success)',
+                border: `1px solid ${message.type === 'error' ? 'rgba(197, 15, 31, 0.22)' : 'rgba(14, 122, 13, 0.22)'}`,
+              }}
+            >
+              {message.type === 'error' ? (
+                <AlertCircle size={15} style={{ flexShrink: 0, marginTop: '2px' }} />
+              ) : (
+                <CheckCircle size={15} style={{ flexShrink: 0, marginTop: '2px' }} />
+              )}
+              <span>{message.text}</span>
             </div>
           )}
 
-          {/* Links & Action Switchers */}
-          {mode === 'reset' && (
+          <form onSubmit={handleAuth} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div>
+              <label
+                htmlFor="login-email"
+                style={{
+                  display: 'block',
+                  fontSize: '12.5px',
+                  fontWeight: 600,
+                  marginBottom: '6px',
+                  color: 'var(--text-strong)',
+                }}
+              >
+                Email address
+              </label>
+              <input
+                id="login-email"
+                type="email"
+                autoComplete="email"
+                required
+                placeholder="name@srmap.edu.in"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="ms-auth-input"
+              />
+            </div>
+
+            {mode === 'signin' && (
+              <div>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    marginBottom: '6px',
+                    gap: '12px',
+                  }}
+                >
+                  <label
+                    htmlFor="login-password"
+                    style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--text-strong)' }}
+                  >
+                    Password
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('reset');
+                      setMessage(null);
+                    }}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: 'var(--brand)',
+                      fontSize: '12px',
+                      fontWeight: 500,
+                      cursor: 'pointer',
+                      padding: 0,
+                      fontFamily: 'var(--font-family)',
+                    }}
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+                <div className="ms-auth-pw-wrap">
+                  <input
+                    id="login-password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    required
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="ms-auth-input"
+                    style={{ paddingRight: '40px' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="ms-auth-pw-toggle"
+                  >
+                    {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {mode === 'reset' && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('signin');
+                  setMessage(null);
+                }}
+                style={{
+                  alignSelf: 'flex-start',
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--brand)',
+                  cursor: 'pointer',
+                  fontSize: '12.5px',
+                  fontWeight: 500,
+                  fontFamily: 'var(--font-family)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: 0,
+                }}
+              >
+                <ArrowLeft size={13} /> Back to sign in
+              </button>
+            )}
+
             <button
-              type="button"
-              onClick={() => {
-                setMode('signin');
-                setMessage(null);
-              }}
+              type="submit"
+              disabled={loading}
+              className="ms-auth-submit"
+              style={{ marginTop: '6px' }}
+            >
+              {loading && <Loader2 size={15} className="ms-spin" aria-hidden="true" />}
+              <span>
+                {loading
+                  ? 'Processing...'
+                  : mode === 'signin'
+                  ? 'Sign in'
+                  : 'Submit request'}
+              </span>
+            </button>
+          </form>
+
+          {mode === 'signin' && (
+            <div
               style={{
-                alignSelf: 'flex-start',
-                background: 'none',
-                border: 'none',
-                color: 'var(--brand)',
-                cursor: 'pointer',
+                marginTop: '24px',
+                paddingTop: '18px',
+                borderTop: '1px solid var(--border)',
                 fontSize: '12.5px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px',
-                padding: 0,
+                color: 'var(--text-muted)',
+                textAlign: 'center',
               }}
             >
-              <ArrowLeft size={13} /> Back to sign in
-            </button>
-          )}
-
-          {/* Full-width sign-in button (Microsoft login pattern) */}
-          <button
-            type="submit"
-            disabled={loading}
-            className="fluent-btn fluent-btn-primary"
-            style={{
-              width: '100%',
-              padding: '10px 24px',
-              fontSize: '14px',
-              fontWeight: 600,
-              borderRadius: 'var(--radius-sm)',
-              backgroundColor: 'var(--brand)',
-              marginTop: '4px',
-            }}
-          >
-            {loading
-              ? 'Processing...'
-              : mode === 'signin'
-              ? 'Sign in'
-              : 'Submit request'}
-          </button>
-
-          {/* "No account? Contact admin" link */}
-          {mode === 'signin' && (
-            <p style={{ fontSize: '12px', color: 'var(--text-muted)', textAlign: 'center', margin: '4px 0 0 0' }}>
               No account?{' '}
               <a
                 href="mailto:msc.community@srmap.edu.in"
@@ -264,35 +393,19 @@ export default function LoginPage() {
               >
                 Contact your administrator
               </a>
-            </p>
+            </div>
           )}
-        </form>
+        </section>
       </div>
 
-      {/* Microsoft Legal & Identity Micro-footer */}
-      <div
-        style={{
-          marginTop: '28px',
-          display: 'flex',
-          gap: '16px',
-          fontSize: '11px',
-          color: 'var(--text-muted)',
-          flexWrap: 'wrap',
-          justifyContent: 'center',
-        }}
-      >
-        <Link href="/terms" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>
-          Terms of use
-        </Link>
-        <span>|</span>
-        <Link href="/privacy" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>
-          Privacy
-        </Link>
-        <span>|</span>
-        <Link href="/" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>
-          Return to portal
-        </Link>
-      </div>
+      {/* Quiet Legal Micro-footer */}
+      <nav aria-label="Portal legal links" className="ms-auth-meta-links">
+        <Link href="/terms">Terms of use</Link>
+        <span aria-hidden="true">&middot;</span>
+        <Link href="/privacy">Privacy</Link>
+        <span aria-hidden="true">&middot;</span>
+        <Link href="/">Return to home</Link>
+      </nav>
     </div>
   );
 }
