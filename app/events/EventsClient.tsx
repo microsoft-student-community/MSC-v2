@@ -1,633 +1,366 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Calendar, MapPin, Users, ExternalLink, ArrowRight } from 'lucide-react';
+import { Calendar, MapPin, Users, ExternalLink, ChevronRight, Search, X } from 'lucide-react';
 import { EventItem } from '@/lib/data/mock-fallback';
+import { SafeImage } from '@/components/SafeImage';
 import EventTicketBubble from '@/components/EventTicketBubble';
 
+function normalizeKey(value: string): string {
+  return value.trim().toLowerCase().replace(/s$/, '');
+}
+
+function stripHtml(text?: string): string {
+  if (!text) return '';
+  return text
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;|&#160;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function formatDate(dateStr?: string): string {
+  const d = dateStr ? new Date(dateStr) : null;
+  if (!d || isNaN(d.getTime())) return 'Date to be announced';
+  return d.toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+
+function getStatus(ev: EventItem): { label: string; style: React.CSSProperties } {
+  const isCompleted =
+    ev.status === 'completed' ||
+    Boolean(
+      ev.date_end &&
+        !isNaN(new Date(ev.date_end).getTime()) &&
+        new Date(ev.date_end).getTime() < Date.now()
+    );
+
+  if (isCompleted) {
+    return {
+      label: 'Completed',
+      style: { background: 'var(--bg-soft)', color: 'var(--text-muted)', border: '1px solid var(--border)' },
+    };
+  }
+  if (ev.registration_open) {
+    return {
+      label: 'Registration open',
+      style: { background: 'var(--success-bg)', color: 'var(--success)', border: '1px solid rgba(14, 122, 13, 0.2)' },
+    };
+  }
+  if (ev.show_opening_soon) {
+    return {
+      label: 'Opening soon',
+      style: { background: 'var(--info-bg)', color: 'var(--info)', border: '1px solid rgba(0, 103, 184, 0.2)' },
+    };
+  }
+  return {
+    label: 'Closed',
+    style: { background: 'var(--warning-bg)', color: 'var(--warning)', border: '1px solid rgba(216, 59, 1, 0.2)' },
+  };
+}
+
+const BASE_CATEGORIES = [
+  { id: 'all', label: 'All' },
+  { id: 'hackathon', label: 'Hackathons' },
+  { id: 'workshop', label: 'Workshops' },
+  { id: 'webinar', label: 'Webinars' },
+  { id: 'speaker', label: 'Speaker sessions' },
+];
+
 export default function EventsClient({ events }: { events: EventItem[] }) {
-  const [activeCategory, setActiveCategory] = useState<string>('All');
+  const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
 
-  const categories = ['All', 'Hackathons', 'Workshops', 'Webinars', 'Speaker Sessions'];
+  // Keep standard tabs and automatically surface any custom event.type created in admin
+  const categories = useMemo(() => {
+    const list = [...BASE_CATEGORIES];
+    const ids = new Set(list.map((c) => c.id));
+    events.forEach((ev) => {
+      if (!ev.type) return;
+      const key = normalizeKey(ev.type);
+      if (key && !Array.from(ids).some((k) => k !== 'all' && key.includes(k))) {
+        ids.add(key);
+        list.push({ id: key, label: ev.type });
+      }
+    });
+    return list;
+  }, [events]);
 
-  // Spotlight the closest upcoming event or first event
+  const matchesCategory = (ev: EventItem, catId: string) =>
+    catId === 'all' || normalizeKey(ev.type || '').includes(catId);
+
+  const openUpcoming = events.filter((e) => e.status === 'upcoming' && e.registration_open);
   const upcomingEvents = events.filter((e) => e.status === 'upcoming');
-  const featuredEvent = upcomingEvents[0] || events[0];
+  const featuredEvent = openUpcoming[0] || upcomingEvents[0] || events[0];
 
-  const filteredEvents =
-    activeCategory === 'All'
-      ? events
-      : events.filter((e) => e.type.toLowerCase().includes(activeCategory.toLowerCase()));
+  const filteredEvents = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return events.filter((ev) => {
+      if (!matchesCategory(ev, activeCategory)) return false;
+      if (!q) return true;
+      return (
+        ev.title.toLowerCase().includes(q) ||
+        stripHtml(ev.description).toLowerCase().includes(q) ||
+        (ev.location || '').toLowerCase().includes(q) ||
+        (ev.type || '').toLowerCase().includes(q)
+      );
+    });
+  }, [events, activeCategory, searchQuery]);
 
   return (
-    <div style={{ background: 'var(--bg)', minHeight: '100vh', padding: '60px 0 100px 0' }}>
-      <div className="container">
-        {/* Header with Microsoft 4-Color Eyebrow */}
-        <div style={{ marginBottom: '40px', maxWidth: '840px' }}>
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '4px 10px',
-              background: 'var(--bg-soft)',
-              border: '1px solid var(--border)',
-              borderRadius: '4px',
-              marginBottom: '16px',
-              fontSize: '12px',
-              fontWeight: 600,
-              letterSpacing: '0.04em',
-              color: 'var(--text-body)',
-            }}
-          >
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(2, 6px)',
-                gridTemplateRows: 'repeat(2, 6px)',
-                gap: '2px',
-                flexShrink: 0,
-              }}
-            >
-              <div style={{ background: '#f25022', borderRadius: '1px' }} />
-              <div style={{ background: '#7fba00', borderRadius: '1px' }} />
-              <div style={{ background: '#00a4ef', borderRadius: '1px' }} />
-              <div style={{ background: '#ffb900', borderRadius: '1px' }} />
-            </div>
-            <span>TECHNICAL EVENTS &bull; SRM UNIVERSITY-AP</span>
-          </div>
-
-          <h1
-            style={{
-              fontSize: 'clamp(32px, 5vw, 44px)',
-              fontWeight: 600,
-              color: 'var(--text-strong)',
-              letterSpacing: '-0.02em',
-              lineHeight: 1.15,
-              marginBottom: '12px',
-            }}
-          >
-            Events &amp; workshops
-          </h1>
-
-          <p
-            style={{
-              fontSize: 'clamp(15px, 2vw, 17px)',
-              color: 'var(--text-muted)',
-              lineHeight: 1.6,
-            }}
-          >
-            Explore upcoming hackathons, technical workshops, cloud deep dives, and developer conferences hosted by Microsoft Student Community at SRM University-AP.
+    <div style={{ background: 'var(--bg)', color: 'var(--text-body)', fontFamily: 'var(--font-family)' }}>
+      {/* Calm Light Page Header */}
+      <header className="ms-sub-header">
+        <div className="container">
+          <h1 className="ms-sub-title">Events &amp; workshops</h1>
+          <p className="ms-sub-lead">
+            Explore upcoming hackathons, hands-on workshops, cloud sessions, and technical events hosted at SRM University-AP.
           </p>
         </div>
+      </header>
 
-        {/* FEATURED EVENT SHOWCASE (Microsoft Fluent 2 Hero Card) */}
-        {featuredEvent && (() => {
-          const startDate = new Date(featuredEvent.date_start);
-          const isValidDate = !isNaN(startDate.getTime());
-          const formattedDate = isValidDate
-            ? startDate.toLocaleDateString('en-US', {
-                weekday: 'short',
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric',
-              })
-            : 'Date to be announced';
-          const monthShort = isValidDate ? startDate.toLocaleDateString('en-US', { month: 'short' }).toUpperCase() : 'UPCOMING';
-          const dayNum = isValidDate ? startDate.toLocaleDateString('en-US', { day: '2-digit' }) : '01';
-          const isPaid = featuredEvent.form_requirements?.event_pricing === 'paid';
-          const priceLabel = isPaid ? `₹${featuredEvent.form_requirements?.registration_fee || 0}` : 'Free entry';
-          const isCompleted =
-            featuredEvent.status === 'completed' ||
-            Boolean(
-              featuredEvent.date_end &&
-                !isNaN(new Date(featuredEvent.date_end).getTime()) &&
-                new Date(featuredEvent.date_end).getTime() < Date.now()
-            );
-          const isRegOpen = !isCompleted && featuredEvent.registration_open;
-
-          return (
-            <div
-              style={{
-                borderRadius: '4px',
-                border: '1px solid var(--border)',
-                boxShadow: 'var(--shadow-rest)',
-                background: 'var(--surface)',
-                overflow: 'hidden',
-                marginBottom: '48px',
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))',
-              }}
-            >
-              {/* Event Image Column */}
-              <div
-                style={{
-                  position: 'relative',
-                  minHeight: '280px',
-                  background: 'var(--bg-soft)',
-                  overflow: 'hidden',
-                }}
-              >
-                <img
-                  src={featuredEvent.image_url}
-                  alt={featuredEvent.title}
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                    display: 'block',
-                  }}
-                />
-
-                {/* Floating Date Badge */}
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: '16px',
-                    left: '16px',
-                    background: 'rgba(0, 0, 0, 0.85)',
-                    color: '#ffffff',
-                    padding: '6px 12px',
-                    borderRadius: '2px',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    letterSpacing: '0.04em',
-                    border: '1px solid rgba(255, 255, 255, 0.2)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                  }}
-                >
-                  <span>{monthShort}</span>
-                  <span>{dayNum}</span>
-                </div>
-
-                {/* Floating Price Tag */}
-                <div
-                  style={{
-                    position: 'absolute',
-                    bottom: '16px',
-                    right: '16px',
-                    background: 'var(--brand)',
-                    color: '#ffffff',
-                    padding: '4px 10px',
-                    borderRadius: '2px',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                  }}
-                >
-                  {priceLabel}
-                </div>
-              </div>
-
-              {/* Event Information Column */}
-              <div
-                style={{
-                  padding: 'clamp(24px, 4vw, 36px)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'center',
-                }}
-              >
-                <div style={{ display: 'flex', gap: '8px', marginBottom: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
-                  <span
-                    style={{
-                      background: isCompleted
-                        ? 'var(--bg-soft)'
-                        : isRegOpen
-                        ? 'var(--success-bg)'
-                        : 'rgba(245, 158, 11, 0.1)',
-                      color: isCompleted
-                        ? 'var(--text-muted)'
-                        : isRegOpen
-                        ? 'var(--success)'
-                        : '#d97706',
-                      border: `1px solid ${
-                        isCompleted
-                          ? 'var(--border)'
-                          : isRegOpen
-                          ? 'rgba(14, 124, 65, 0.2)'
-                          : 'rgba(245, 158, 11, 0.3)'
-                      }`,
-                      padding: '2px 8px',
-                      borderRadius: '2px',
-                      fontSize: '11px',
-                      fontWeight: 600,
-                    }}
-                  >
-                    {isCompleted ? 'Completed' : isRegOpen ? 'Registration open' : 'Registration closed'}
-                  </span>
-                  {featuredEvent.type && (
-                    <span
-                      style={{
-                        background: 'var(--brand-soft)',
-                        color: 'var(--brand)',
-                        border: '1px solid rgba(0, 103, 184, 0.2)',
-                        padding: '2px 8px',
-                        borderRadius: '2px',
-                        fontSize: '11px',
-                        fontWeight: 600,
-                      }}
-                    >
-                      {featuredEvent.type}
-                    </span>
-                  )}
-                  <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>&bull; Featured</span>
-                </div>
-
-                <h2
-                  style={{
-                    fontSize: 'clamp(22px, 3.5vw, 28px)',
-                    fontWeight: 600,
-                    color: 'var(--text-strong)',
-                    marginBottom: '10px',
-                    lineHeight: 1.25,
-                    letterSpacing: '-0.015em',
-                  }}
-                >
-                  {featuredEvent.title}
-                </h2>
-
-                <p
-                  style={{
-                    fontSize: '14px',
-                    color: 'var(--text-muted)',
-                    lineHeight: 1.6,
-                    marginBottom: '20px',
-                  }}
-                >
-                  {featuredEvent.description}
-                </p>
-
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '8px',
-                    fontSize: '13px',
-                    color: 'var(--text-body)',
-                    marginBottom: '24px',
-                    borderTop: '1px solid var(--border)',
-                    paddingTop: '16px',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Calendar size={14} color="var(--brand)" />
-                    <span>{formattedDate}</span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <MapPin size={14} color="var(--brand)" />
-                    <span>{featuredEvent.location}</span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Users size={14} color="var(--brand)" />
-                    <span>{featuredEvent.max_capacity} Seats capacity</span>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
-                  <Link
-                    href={`/events/${featuredEvent.slug}`}
-                    className="fluent-btn fluent-btn-primary"
-                    style={{
-                      padding: '8px 20px',
-                      fontSize: '13.5px',
-                      borderRadius: '4px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                    }}
-                  >
-                    View event details <ArrowRight size={14} />
-                  </Link>
-                  {featuredEvent.slug === 'synora-26' && (
-                    <a
-                      href="/custom-events/synora/index.html"
-                      className="fluent-btn fluent-btn-secondary"
-                      style={{
-                        padding: '8px 16px',
-                        fontSize: '13.5px',
-                        borderRadius: '4px',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                      }}
-                    >
-                      View microsite <ExternalLink size={13} />
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
-          );
-        })()}
-
-        {/* MICROSOFT PIVOT CATEGORY TABS */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '2px',
-            overflowX: 'auto',
-            marginBottom: '32px',
-            borderBottom: '1px solid var(--border)',
-          }}
-        >
-          {categories.map((cat) => {
-            const isActive = activeCategory === cat;
-            const count =
-              cat === 'All'
-                ? events.length
-                : events.filter((e) => e.type.toLowerCase().includes(cat.toLowerCase())).length;
+      <div style={{ padding: '48px 0 72px', background: 'var(--bg)' }}>
+        <div className="container">
+          {/* Featured Event Split Banner */}
+          {featuredEvent && (() => {
+            const status = getStatus(featuredEvent);
+            const isPaid = featuredEvent.form_requirements?.event_pricing === 'paid';
+            const priceLabel = isPaid ? `₹${featuredEvent.form_requirements?.registration_fee || 0}` : 'Free entry';
+            const cleanDesc = stripHtml(featuredEvent.description);
 
             return (
-              <button
-                key={cat}
-                onClick={() => setActiveCategory(cat)}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  borderBottom: isActive ? '2px solid var(--brand)' : '2px solid transparent',
-                  padding: '8px 14px',
-                  fontSize: '13.5px',
-                  fontWeight: isActive ? 600 : 400,
-                  color: isActive ? 'var(--brand)' : 'var(--text-muted)',
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  transition: 'color 0.15s ease, border-color 0.15s ease',
-                  whiteSpace: 'nowrap',
-                  marginBottom: '-1px',
-                }}
-              >
-                <span>{cat}</span>
-                <span
-                  style={{
-                    fontSize: '11px',
-                    padding: '1px 5px',
-                    borderRadius: '10px',
-                    background: isActive ? 'var(--brand-soft)' : 'var(--bg-soft)',
-                    color: isActive ? 'var(--brand)' : 'var(--text-muted)',
-                    fontWeight: 600,
-                  }}
-                >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-          {activeCategory === 'Hackathons' && (
-            <Link
-              href="/hackathons"
-              style={{
-                marginLeft: 'auto',
-                fontSize: '12.5px',
-                color: 'var(--brand)',
-                fontWeight: 600,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px',
-                textDecoration: 'none',
-                whiteSpace: 'nowrap',
-                padding: '6px 10px',
-              }}
-            >
-              <span>Dedicated Hackathons Guide</span>
-              <ArrowRight size={13} />
-            </Link>
-          )}
-          {activeCategory === 'Workshops' && (
-            <Link
-              href="/workshops"
-              style={{
-                marginLeft: 'auto',
-                fontSize: '12.5px',
-                color: 'var(--brand)',
-                fontWeight: 600,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px',
-                textDecoration: 'none',
-                whiteSpace: 'nowrap',
-                padding: '6px 10px',
-              }}
-            >
-              <span>Dedicated Workshops Guide</span>
-              <ArrowRight size={13} />
-            </Link>
-          )}
-        </div>
-
-        {/* EVENT CARDS GRID */}
-        {filteredEvents.length === 0 ? (
-          <div
-            style={{
-              padding: '60px 24px',
-              textAlign: 'center',
-              background: 'var(--surface)',
-              border: '1px solid var(--border)',
-              borderRadius: '4px',
-            }}
-          >
-            <p style={{ fontSize: '15px', color: 'var(--text-strong)', fontWeight: 600, marginBottom: '4px' }}>
-              No events found under &ldquo;{activeCategory}&rdquo;
-            </p>
-            <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px' }}>
-              Select &ldquo;All&rdquo; to browse all scheduled community sessions.
-            </p>
-            <button
-              onClick={() => setActiveCategory('All')}
-              className="fluent-btn fluent-btn-secondary"
-              style={{ padding: '6px 14px', fontSize: '13px', borderRadius: '4px' }}
-            >
-              Reset filter
-            </button>
-          </div>
-        ) : (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
-              gap: '20px',
-            }}
-          >
-            {filteredEvents.map((evt) => {
-              const isCompleted =
-                evt.status === 'completed' ||
-                Boolean(
-                  evt.date_end &&
-                    !isNaN(new Date(evt.date_end).getTime()) &&
-                    new Date(evt.date_end).getTime() < Date.now()
-                );
-              const isRegOpen = !isCompleted && evt.registration_open;
-              const isPaid = evt.form_requirements?.event_pricing === 'paid';
-              const priceLabel = isPaid ? `₹${evt.form_requirements?.registration_fee || 0}` : 'Free entry';
-              const evtDate = new Date(evt.date_start);
-              const isDateValid = !isNaN(evtDate.getTime());
-              const formattedDate = isDateValid
-                ? evtDate.toLocaleDateString('en-US', {
-                    weekday: 'short',
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric',
-                  })
-                : 'Date to be announced';
-
-              return (
-                <div
-                  key={evt.id}
-                  className="fluent-card"
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    borderRadius: '4px',
-                    border: '1px solid var(--border)',
-                    boxShadow: 'var(--shadow-rest)',
-                    overflow: 'hidden',
-                  }}
-                >
-                  {/* Thumbnail */}
-                  <div style={{ height: '180px', position: 'relative', overflow: 'hidden', background: 'var(--bg-soft)' }}>
-                    <img
-                      src={evt.image_url || '/hero_bg.png'}
-                      alt={evt.title}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              <section style={{ marginBottom: '48px' }} aria-label="Featured event">
+                <div className="ms-split">
+                  <div className="ms-split-media">
+                    <SafeImage
+                      src={featuredEvent.image_url}
+                      fallbackSrc="/hero_bg.png"
+                      alt={featuredEvent.title}
+                      loading="eager"
                     />
-
-                    {/* Top Badges */}
-                    <div style={{ position: 'absolute', top: '10px', left: '10px', display: 'flex', gap: '6px' }}>
-                      <span
-                        style={{
-                          background: isCompleted
-                            ? 'rgba(50, 49, 48, 0.88)'
-                            : isRegOpen
-                            ? 'rgba(14, 124, 65, 0.90)'
-                            : 'rgba(217, 119, 6, 0.90)',
-                          color: '#ffffff',
-                          padding: '2px 8px',
-                          borderRadius: '2px',
-                          fontSize: '11px',
-                          fontWeight: 600,
-                          letterSpacing: '0.02em',
-                        }}
-                      >
-                        {isCompleted ? 'Completed' : isRegOpen ? 'Open' : 'Closed'}
-                      </span>
-                      <span
-                        style={{
-                          background: 'rgba(0, 0, 0, 0.72)',
-                          color: '#ffffff',
-                          padding: '2px 8px',
-                          borderRadius: '2px',
-                          fontSize: '11px',
-                          fontWeight: 500,
-                        }}
-                      >
-                        {evt.type}
-                      </span>
-                    </div>
-
-                    {/* Price pill */}
-                    <div
-                      style={{
-                        position: 'absolute',
-                        bottom: '10px',
-                        right: '10px',
-                        background: '#ffffff',
-                        color: 'var(--text-strong)',
-                        padding: '2px 8px',
-                        borderRadius: '2px',
-                        fontSize: '11.5px',
-                        fontWeight: 600,
-                        boxShadow: '0 2px 4px rgba(0,0,0,0.12)',
-                      }}
-                    >
-                      {priceLabel}
-                    </div>
                   </div>
+                  <div className="ms-split-body">
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '12px' }}>
+                      <span className="fluent-badge" style={{ ...status.style, borderRadius: '2px', fontSize: '11.5px' }}>
+                        {status.label}
+                      </span>
+                      {featuredEvent.type && (
+                        <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 500 }}>
+                          {featuredEvent.type}
+                        </span>
+                      )}
+                      <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>&middot; {priceLabel}</span>
+                    </div>
 
-                  {/* Body Content */}
-                  <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                    <h3
-                      style={{
-                        fontSize: '17px',
-                        fontWeight: 600,
-                        color: 'var(--text-strong)',
-                        marginBottom: '6px',
-                        lineHeight: 1.3,
-                      }}
-                    >
-                      {evt.title}
-                    </h3>
-
-                    <p
-                      style={{
-                        fontSize: '13px',
-                        color: 'var(--text-muted)',
-                        lineHeight: 1.55,
-                        flex: 1,
-                        marginBottom: '16px',
-                        display: '-webkit-box',
-                        WebkitLineClamp: 3,
-                        WebkitBoxOrient: 'vertical',
-                        overflow: 'hidden',
-                      }}
-                    >
-                      {evt.description}
+                    <h2 style={{ fontSize: 'clamp(22px, 3vw, 26px)', fontWeight: 600, color: 'var(--text-strong)', margin: '0 0 10px 0', lineHeight: 1.25 }}>
+                      {featuredEvent.title}
+                    </h2>
+                    <p style={{ fontSize: '14px', color: 'var(--text-body)', lineHeight: 1.6, margin: '0 0 20px 0', maxWidth: '52ch' }}>
+                      {cleanDesc}
                     </p>
 
-                    <div
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '6px',
-                        fontSize: '12px',
-                        color: 'var(--text-body)',
-                        marginBottom: '16px',
-                        borderTop: '1px solid var(--border)',
-                        paddingTop: '12px',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <Calendar size={13} color="var(--brand)" />
-                        <span>{formattedDate}</span>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <MapPin size={13} color="var(--brand)" />
-                        <span>{evt.location}</span>
-                      </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '13px', color: 'var(--text-muted)', marginBottom: '24px' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                        <Calendar size={14} color="var(--brand)" /> {formatDate(featuredEvent.date_start)}
+                      </span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                        <MapPin size={14} color="var(--brand)" /> {featuredEvent.location}
+                      </span>
+                      {featuredEvent.max_capacity ? (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                          <Users size={14} color="var(--brand)" /> {featuredEvent.max_capacity} seats capacity
+                        </span>
+                      ) : null}
                     </div>
 
-                    {/* Action Button */}
-                    <div>
-                      <Link
-                        href={`/events/${evt.slug}`}
-                        className="fluent-btn fluent-btn-primary"
-                        style={{
-                          width: '100%',
-                          padding: '8px 14px',
-                          fontSize: '13px',
-                          borderRadius: '4px',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '6px',
-                        }}
-                      >
-                        View details <ArrowRight size={13} />
+                    <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'center' }}>
+                      <Link href={`/events/${featuredEvent.slug}`} className="ms-btn">
+                        View event details
                       </Link>
+                      {featuredEvent.slug === 'synora-26' && (
+                        <a href="/custom-events/synora/index.html" className="ms-btn ms-btn-outline">
+                          <span>View microsite</span>
+                          <ExternalLink size={13} />
+                        </a>
+                      )}
                     </div>
                   </div>
                 </div>
-              );
-            })}
+              </section>
+            );
+          })()}
+
+          {/* Search & Pivot Filter Bar */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '28px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+              <div style={{ position: 'relative', maxWidth: '340px', width: '100%' }}>
+                <Search
+                  size={14}
+                  aria-hidden="true"
+                  style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }}
+                />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search events..."
+                  aria-label="Search events"
+                  className="fluent-input"
+                  style={{ paddingLeft: '34px', paddingRight: searchQuery ? '32px' : '12px', fontSize: '13px', height: '36px', borderRadius: '2px' }}
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Clear search"
+                    style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '4px', display: 'flex' }}
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+
+              <span style={{ fontSize: '12.5px', color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                {filteredEvents.length} {filteredEvents.length === 1 ? 'event' : 'events'}
+              </span>
+            </div>
+
+            <div className="ms-pivot" role="tablist" aria-label="Filter events by category">
+              {categories.map((cat) => {
+                const active = activeCategory === cat.id;
+                const count = events.filter((e) => matchesCategory(e, cat.id)).length;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    data-active={active ? 'true' : 'false'}
+                    onClick={() => setActiveCategory(cat.id)}
+                    className="ms-pivot-tab"
+                  >
+                    <span>{cat.label}</span>
+                    <span className="ms-pivot-num">{count}</span>
+                  </button>
+                );
+              })}
+
+              {activeCategory === 'hackathon' && (
+                <Link href="/hackathons" className="ms-link" style={{ marginLeft: 'auto', fontSize: '12.5px', padding: '6px 8px', whiteSpace: 'nowrap' }}>
+                  <span>Hackathons guide</span>
+                  <ChevronRight size={14} />
+                </Link>
+              )}
+              {activeCategory === 'workshop' && (
+                <Link href="/workshops" className="ms-link" style={{ marginLeft: 'auto', fontSize: '12.5px', padding: '6px 8px', whiteSpace: 'nowrap' }}>
+                  <span>Workshops guide</span>
+                  <ChevronRight size={14} />
+                </Link>
+              )}
+            </div>
           </div>
-        )}
+
+          {/* Event Card Grid */}
+          {filteredEvents.length === 0 ? (
+            <div style={{ padding: '56px 24px', textAlign: 'center', background: 'var(--bg-soft)', border: '1px solid var(--border)', borderRadius: '2px' }}>
+              <p style={{ fontSize: '15px', color: 'var(--text-strong)', fontWeight: 600, margin: '0 0 6px 0' }}>
+                No matching events found
+              </p>
+              <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '0 0 18px 0' }}>
+                Try clearing your search or selecting &ldquo;All&rdquo;.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveCategory('all');
+                  setSearchQuery('');
+                }}
+                className="ms-btn ms-btn-outline"
+                style={{ padding: '7px 16px', fontSize: '13px' }}
+              >
+                Reset filters
+              </button>
+            </div>
+          ) : (
+            <div className="ms-card-grid">
+              {filteredEvents.map((evt) => {
+                const status = getStatus(evt);
+                const isPaid = evt.form_requirements?.event_pricing === 'paid';
+                const priceLabel = isPaid ? `₹${evt.form_requirements?.registration_fee || 0}` : 'Free';
+                const cleanDesc = stripHtml(evt.description);
+
+                return (
+                  <article key={evt.id} className="ms-card">
+                    <div className="ms-card-media">
+                      <SafeImage src={evt.image_url} fallbackSrc="/hero_bg.png" alt={evt.title} />
+                    </div>
+                    <div className="ms-card-body">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
+                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                          <span className="fluent-badge" style={{ ...status.style, borderRadius: '2px', fontSize: '11px' }}>
+                            {status.label}
+                          </span>
+                          {evt.type && (
+                            <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                              {evt.type}
+                            </span>
+                          )}
+                        </div>
+                        <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-strong)', fontVariantNumeric: 'tabular-nums' }}>
+                          {priceLabel}
+                        </span>
+                      </div>
+
+                      <h3 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--text-strong)', margin: '0 0 8px 0', lineHeight: 1.3 }}>
+                        {evt.title}
+                      </h3>
+
+                      <p
+                        style={{
+                          fontSize: '13.5px',
+                          color: 'var(--text-muted)',
+                          lineHeight: 1.55,
+                          flex: 1,
+                          margin: '0 0 16px 0',
+                          display: '-webkit-box',
+                          WebkitLineClamp: 3,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                        }}
+                      >
+                        {cleanDesc}
+                      </p>
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '12px', color: 'var(--text-muted)', borderTop: '1px solid var(--border)', paddingTop: '12px', marginBottom: '16px' }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                          <Calendar size={13} color="var(--brand)" style={{ flexShrink: 0 }} /> {formatDate(evt.date_start)}
+                        </span>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                          <MapPin size={13} color="var(--brand)" style={{ flexShrink: 0 }} /> {evt.location}
+                        </span>
+                      </div>
+
+                      <Link href={`/events/${evt.slug}`} className="ms-link" style={{ marginTop: 'auto', fontSize: '13.5px' }}>
+                        <span>View details</span>
+                        <ChevronRight size={15} />
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Floating Ticket Lookup Bubble */}
       <EventTicketBubble />
     </div>
   );

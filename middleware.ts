@@ -61,7 +61,7 @@ export async function middleware(request: NextRequest) {
     img-src 'self' data: blob: https://*.supabase.co https://avatars.githubusercontent.com https://raw.githubusercontent.com https://images.unsplash.com https://*.srmap.edu.in https://*.mscsrmap.xyz;
     font-src 'self' data: https://fonts.gstatic.com;
     connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.razorpay.com;
-    frame-src https://checkout.razorpay.com;
+    frame-src 'self' https://checkout.razorpay.com;
     media-src 'self' https://*.supabase.co;
     object-src 'none';
     base-uri 'self';

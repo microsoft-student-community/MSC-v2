@@ -45,62 +45,61 @@ export default function Footer() {
     },
   ];
 
-  const quickLinks = [
-    { label: 'Home', href: '/' },
-    { label: 'About', href: '/about' },
-    { label: 'Events', href: '/events' },
-    { label: 'Workshops', href: '/workshops' },
-    { label: 'Hackathons', href: '/hackathons' },
-    { label: 'Gallery', href: '/gallery' },
-    { label: 'Team', href: '/team' },
-    { label: 'Tickets', href: '/ticket' },
-    
+  const columns = [
+    {
+      heading: 'Chapter',
+      links: [
+        { label: 'Home', href: '/' },
+        { label: 'About', href: '/about' },
+        { label: 'Team', href: '/team' },
+        { label: 'Gallery', href: '/gallery' },
+      ],
+    },
+    {
+      heading: 'Programs',
+      links: [
+        { label: 'Events', href: '/events' },
+        { label: 'Workshops', href: '/workshops' },
+        { label: 'Hackathons', href: '/hackathons' },
+      ],
+    },
+    {
+      heading: 'Portal',
+      links: [
+        { label: 'Tickets', href: '/ticket' },
+        { label: 'Sign in', href: '/login' },
+        { label: 'Terms of use', href: '/terms' },
+        { label: 'Privacy', href: '/privacy' },
+      ],
+    },
   ];
 
   return (
-    <footer
-      style={{
-        backgroundColor: 'var(--bg-soft)',
-        borderTop: '1px solid var(--border)',
-        padding: '40px 0 0 0',
-        marginTop: 'auto',
-      }}
-    >
+    <footer className="ms-footer">
       <div className="container">
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-start',
-            flexWrap: 'wrap',
-            gap: '32px',
-            marginBottom: '32px',
-          }}
-        >
-          {/* Identity & Mission */}
-          <div style={{ maxWidth: '380px', width: '100%' }}>
+        <div className="ms-footer-grid">
+          {/* Identity & Contact */}
+          <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
               <img
                 src="https://lkbwunzswqbnoygxtilm.supabase.co/storage/v1/object/public/webpage/MSC%20Logo.png"
-                alt="Microsoft Student Community"
-                style={{
-                  width: '28px',
-                  height: '28px',
-                  objectFit: 'contain',
-                }}
+                alt="MSC"
+                style={{ width: '26px', height: '26px', objectFit: 'contain' }}
               />
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-strong)' }}>
-                  MSC
-                </span>
-                <span style={{ width: '1px', height: '14px', backgroundColor: 'var(--border-strong)', opacity: 0.4 }} />
-                <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 500 }}>Student Community &bull; SRM-AP</span>
-              </div>
+              <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-strong)' }}>
+                MSC &middot; SRM-AP
+              </span>
             </div>
 
-            <p style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: 1.6, margin: '0 0 16px 0' }}>
-              The student-led technical community at SRM University-AP dedicated to cloud architecture, competitive hackathons, and open engineering collaboration.
+            <p style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.6, margin: '0 0 10px 0', maxWidth: '280px' }}>
+              SRM University-AP, Neerukonda, Mangalagiri Mandal, Andhra Pradesh 522240
             </p>
+            <a
+              href="mailto:msc.community@srmap.edu.in"
+              style={{ display: 'inline-block', fontSize: '12.5px', color: 'var(--brand)', textDecoration: 'none', fontWeight: 500, marginBottom: '14px' }}
+            >
+              msc.community@srmap.edu.in
+            </a>
 
             <div style={{ display: 'flex', gap: '6px' }}>
               {socialLinks.map((s) => {
@@ -112,26 +111,18 @@ export default function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     title={s.label}
+                    aria-label={s.label}
                     style={{
-                      width: '32px',
-                      height: '32px',
+                      width: '30px',
+                      height: '30px',
                       background: 'var(--surface)',
                       border: '1px solid var(--border)',
-                      borderRadius: 'var(--radius-sm)',
+                      borderRadius: '2px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       color: 'var(--text-muted)',
                       textDecoration: 'none',
-                      transition: 'all var(--duration-fast) var(--easing-decelerate)',
-                    }}
-                    onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLElement).style.color = 'var(--brand)';
-                      (e.currentTarget as HTMLElement).style.borderColor = 'var(--brand)';
-                    }}
-                    onMouseLeave={(e) => {
-                      (e.currentTarget as HTMLElement).style.color = 'var(--text-muted)';
-                      (e.currentTarget as HTMLElement).style.borderColor = 'var(--border)';
                     }}
                   >
                     <Icon size={14} />
@@ -141,116 +132,37 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Quick Links */}
-          <div>
-            <span
-              style={{
-                fontSize: '12px',
-                fontWeight: 600,
-                textTransform: 'uppercase',
-                letterSpacing: '0.06em',
-                color: 'var(--text-strong)',
-                display: 'block',
-                marginBottom: '12px',
-              }}
-            >
-              Quick links
-            </span>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(2, minmax(100px, 1fr))',
-                gap: '8px 24px',
-              }}
-            >
-              {quickLinks.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  style={{
-                    color: 'var(--text-muted)',
-                    textDecoration: 'none',
-                    fontSize: '13px',
-                    transition: 'color var(--duration-fast) var(--easing-decelerate)',
-                  }}
-                  onMouseEnter={(e) => ((e.target as HTMLElement).style.color = 'var(--brand)')}
-                  onMouseLeave={(e) => ((e.target as HTMLElement).style.color = 'var(--text-muted)')}
-                >
-                  {item.label}
-                </Link>
-              ))}
+          {columns.map((col) => (
+            <div key={col.heading}>
+              <h3 className="ms-footer-heading">{col.heading}</h3>
+              <ul className="ms-footer-list">
+                {col.links.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} className="ms-footer-link">
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
-
-          {/* Contact & Location */}
-          <div style={{ maxWidth: '280px', width: '100%' }}>
-            <span
-              style={{
-                fontSize: '12px',
-                fontWeight: 600,
-                textTransform: 'uppercase',
-                letterSpacing: '0.06em',
-                color: 'var(--text-strong)',
-                display: 'block',
-                marginBottom: '12px',
-              }}
-            >
-              Contact
-            </span>
-            <p style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: 1.6, margin: '0 0 8px 0' }}>
-              SRM University-AP, Neerukonda, Mangalagiri Mandal, Andhra Pradesh 522240
-            </p>
-            <a
-              href="mailto:msc.community@srmap.edu.in"
-              style={{
-                fontSize: '13px',
-                color: 'var(--brand)',
-                textDecoration: 'none',
-                fontWeight: 500,
-              }}
-            >
-              msc.community@srmap.edu.in
-            </a>
-          </div>
+          ))}
         </div>
 
-        {/* Bottom Bar: Microsoft.com footer pattern */}
-        <div
-          style={{
-            borderTop: '1px solid var(--border)',
-            padding: '16px 0',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '12px',
-            fontSize: '11px',
-            color: 'var(--text-muted)',
-          }}
-        >
-          <div>
-            &copy; 2026 Microsoft Student Community &middot; SRM University-AP
-          </div>
-          <div style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap' }}>
-            <Link href="/terms" style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: '11px' }}>
+        <div className="ms-footer-bottom">
+          <span>&copy; 2026 Microsoft Student Community &middot; SRM University-AP</span>
+          <div style={{ display: 'flex', gap: '18px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <Link href="/terms" className="ms-footer-link" style={{ fontSize: '11px' }}>
               Terms of use
             </Link>
-            <span style={{ color: 'var(--border-strong)' }}>|</span>
-            <Link href="/privacy" style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: '11px' }}>
+            <Link href="/privacy" className="ms-footer-link" style={{ fontSize: '11px' }}>
               Privacy
             </Link>
-            <span style={{ color: 'var(--border-strong)' }}>|</span>
-            <Link href="/about" style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: '11px' }}>
+            <Link href="/about" className="ms-footer-link" style={{ fontSize: '11px' }}>
               About
             </Link>
-            <span style={{ color: 'var(--border-strong)' }}>|</span>
-            <a href="mailto:msc.community@srmap.edu.in" style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: '11px' }}>
+            <a href="mailto:msc.community@srmap.edu.in" className="ms-footer-link" style={{ fontSize: '11px' }}>
               Contact us
             </a>
-            <span style={{ color: 'var(--border-strong)' }}>|</span>
-            <span style={{ fontSize: '11px' }}>
-              Not officially affiliated with Microsoft Corporation
-            </span>
           </div>
         </div>
       </div>
